@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Извращюги · Меджик</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', 'Arial Black', sans-serif;
+            background: #0a0014;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            background: radial-gradient(ellipse at 30% 50%, #1a0033 0%, #0a0014 70%, #00000a 100%);
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            background: rgba(10, 0, 20, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 24px 20px 30px;
+            max-width: 480px;
+            width: 100%;
+            border: 1px solid rgba(150, 50, 255, 0.25);
+            box-shadow: 0 0 40px rgba(120, 0, 255, 0.2);
+        }
+        h1 {
+            text-align: center;
+            font-size: 38px;
+            font-weight: 900;
+            color: #c084fc;
+            text-shadow: 0 0 20px #7e22ce, 0 0 60px #4c1d95;
+            letter-spacing: 4px;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+        .subtitle {
+            text-align: center;
+            color: #a78bfa;
+            font-size: 14px;
+            letter-spacing: 4px;
+            font-weight: 300;
+            text-shadow: 0 0 10px #7e22ce;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        .players-section {
+            background: rgba(30, 0, 50, 0.5);
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(150, 50, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .player-tag {
+            background: rgba(40, 0, 70, 0.6);
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #d8b4fe;
+            border: 1px solid #7e22ce;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .player-tag.active {
+            border-color: #a855f7;
+            background: rgba(100, 30, 180, 0.6);
+            box-shadow: 0 0 25px #7e22ce;
+        }
+        .player-tag .edit { color: #a78bfa; font-size: 14px; opacity: 0.6; }
+        .turn-indicator {
+            color: #a78bfa;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px #7e22ce;
+        }
+        .card {
+            background: rgba(15, 0, 30, 0.7);
+            border-radius: 30px;
+            padding: 30px 20px;
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(150, 50, 255, 0.25);
+            box-shadow: 0 0 40px rgba(120, 0, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card .label {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #a78bfa;
+            text-shadow: 0 0 15px #7e22ce;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+        .card .question {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f0e6ff;
+            line-height: 1.4;
+            word-break: break-word;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+        }
+        .card .emoji {
+            font-size: 48px;
+            margin-bottom: 6px;
+            filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.4));
+        }
+        .card.pop { animation: pop 0.4s ease forwards; }
+        @keyframes pop { 0% { transform: scale(0.85); opacity: 0.5; } 50% { transform: scale(1.03); } 100% { transform: scale(1); opacity: 1; } }
+        .deck-counter {
+            font-size: 12px;
+            color: #7e7ea8;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+        .btn-action {
+            background: linear-gradient(145deg, #6d28d9, #4c1d95);
+            color: #f0e6ff;
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 30px;
+            font-size: 22px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 40px #7e22ce, 0 0 80px rgba(126, 34, 206, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+        .btn-action:active {
+            transform: scale(0.96);
+            box-shadow: 0 0 60px #7e22ce, 0 0 120px rgba(126, 34, 206, 0.5);
+        }
+        .extra-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .btn-add {
+            background: rgba(40, 0, 70, 0.5);
+            color: #a78bfa;
+            font-size: 14px;
+            padding: 10px 16px;
+            flex: 1;
+            border: 1px solid #4c1d95;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(168, 85, 247, 0.2);
+        }
+        .btn-add:active { background: rgba(60, 0, 100, 0.6); }
+        .btn-add.reset { border-color: #6b21a5; color: #9b8ab0; }
+        .history-badge {
+            display: inline-block;
+            font-size: 12px;
+            color: #7e7ea8;
+            margin-top: 14px;
+            padding: 6px 18px;
+            background: rgba(20, 0, 40, 0.5);
+            border-radius: 30px;
+            font-weight: 500;
+            border: 1px solid #2d1b4e;
+            text-align: center;
+            width: 100%;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            color: #4a3a5a;
+            letter-spacing: 2px;
+        }
+        .age-warning {
+            text-align: center;
+            font-size: 11px;
+            color: #3a2a4a;
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal {
+            background: #1a002a;
+            border-radius: 30px;
+            padding: 28px 24px;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid #4c1d95;
+            box-shadow: 0 0 60px rgba(126, 34, 206, 0.2);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal h2 { font-size: 22px; color: #c084fc; margin-bottom: 6px; text-shadow: 0 0 15px #7e22ce; }
+        .modal p { color: #a78bfa; font-size: 14px; margin-bottom: 16px; }
+        .modal input, .modal textarea, .modal select {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            border: 1px solid #4c1d95;
+            border-radius: 16px;
+            background: #0d0018;
+            color: #f0e6ff;
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+        }
+        .modal input:focus, .modal textarea:focus, .modal select:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+        }
+        .modal select option { background: #1a002a; }
+        .modal .modal-btns { display: flex; gap: 12px; margin-top: 8px; }
+        .modal .modal-btns .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-cancel { background: #2d1b4e; color: #a78bfa; }
+        .btn-save { background: linear-gradient(145deg, #6d28d9, #4c1d95); color: white; box-shadow: 0 0 30px rgba(126, 34, 206, 0.3); }
+        .btn-save:active, .btn-cancel:active { transform: scale(0.95); }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a002a;
+            color: #c084fc;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 15px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+            pointer-events: none;
+            box-shadow: 0 0 40px rgba(126, 34, 206, 0.3);
+            border: 1px solid #4c1d95;
+            text-align: center;
+            max-width: 90%;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.hide { opacity: 0; transform: translateX(-50%) translateY(20px); }
+        @media (max-width: 400px) {
+            .container { padding: 16px 14px 24px; }
+            .card { padding: 24px 16px; min-height: 140px; }
+            .card .question { font-size: 20px; }
+            .btn-action { font-size: 18px; padding: 16px; }
+            h1 { font-size: 30px; }
+            .player-tag { font-size: 14px; padding: 4px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✦ ИЗВРАЩЮГИ ✦</h1>
+    <p class="subtitle">МЕДЖИК · 18+</p>
+
+    <div class="players-section">
+        <div id="playerDisplay">
+            <span class="player-tag active" id="player1Tag">Он ✎</span>
+            <span class="player-tag" id="player2Tag">Она ✎</span>
+        </div>
+        <span class="turn-indicator" id="turnIndicator">Ход: Он</span>
+    </div>
+
+    <div class="card" id="card">
+        <div class="emoji" id="emoji">✦</div>
+        <div class="label" id="label">ДЕЙСТВИЕ</div>
+        <div class="question" id="question">Нажмите кнопку, чтобы начать</div>
+        <div class="deck-counter" id="deckCounter">Осталось: --</div>
+    </div>
+
+    <button class="btn-action" id="actionBtn">⚡ ВЫДАТЬ ЗАДАНИЕ</button>
+
+    <div class="extra-buttons">
+        <button class="btn-add" id="addCustomBtn">➕ Своё</button>
+        <button class="btn-add reset" id="resetBtn">⟳ Сброс</button>
+    </div>
+
+    <div class="history-badge" id="historyBadge">Выполнено: 0</div>
+    <div class="footer">👆 Ход переключается автоматически</div>
+    <div class="age-warning">⚠️ Только для взрослых</div>
+</div>
+
+<!-- Модалка переименования -->
+<div class="modal-overlay" id="renameModal">
+    <div class="modal">
+        <h2>✏️ Изменить имя</h2>
+        <p>Введите новое имя для игрока</p>
+        <input type="text" id="renameInput" placeholder="Новое имя" maxlength="20" />
+        <div class="modal-btns">
+            <button class="btn btn-cancel" id="renameCancel">Отмена</button>
+            <button class="btn btn-save" id="renameSave">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка добавления своего действия -->
+<div class="modal-overlay" id="customModal">
+    <div class="modal">
+        <h2>✏️ Своё действие</h2>
+        <p>Напишите действие для текущего игрока (он/она выполняет)</p>
+        <textarea id="customActionInput" placeholder="Например: Поцелуй меня в шею." rows="3"></textarea>
+        <div style="display:flex; gap:8px; margin:8px 0 12px;">
+            <select id="customGenderSelect" style="flex:1; padding:10px; border-radius:12px; background:#0d0018; color:#f0e6ff; border:1px solid #4c1d95;">
+                <option value="male">Для мужчины (он выполняет)</option>
+                <option value="female">Для женщины (она выполняет)</option>
+            </select>
+        </div>
+        <div class="modal-btns">
+            <button class="btn btn-cancel" id="customModalCancel">Отмена</button>
+            <button class="btn btn-save" id="customModalSave">➕ Добавить</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ================================================================
+    //  СТАТИЧНЫЕ МАССИВЫ С 365 ЗАДАНИЯМИ (можно редактировать)
+    // ================================================================
+
+    const malePhrases = [
+        "Поцелуй её в губы страстно.",
+        "Погладь её шею кончиками пальцев.",
+        "Оближи её ключицу медленно.",
+        "Покусывай её плечи, нежно прикусывая.",
+        "Помассируй её грудь круговыми движениями.",
+        "Укуси её сосок слегка.",
+        "Ласкай её живот, спускаясь ниже.",
+        "Сожми её ягодицы обеими руками.",
+        "Пощекочи её бёдра, вызывая дрожь.",
+        "Проведи языком по её пояснице.",
+        "Подыши горячо на её шею.",
+        "Обхвати губами её ухо и шепни что-то.",
+        "Прикоснись к её клитору сквозь бельё.",
+        "Слегка ущипни её за ягодицу.",
+        "Зажми её соски между пальцами.",
+        "Оттяни край её трусиков и отпусти.",
+        "Надави на её живот, чувствуя дыхание.",
+        "Проведи пальцем по её внутренней части бедра.",
+        "Поцелуй её в шею, не отрываясь.",
+        "Погладь её по спине, спускаясь к ягодицам.",
+        "Оближи её соски, делая круги языком.",
+        "Покусывай её плечо, оставляя следы.",
+        "Помассируй её поясницу, нажимая на точки.",
+        "Укуси её за мочку уха.",
+        "Ласкай её грудь, не касаясь сосков.",
+        "Сожми её бёдра, раздвигая ноги.",
+        "Пощекочи её внутреннюю часть бедра.",
+        "Проведи языком по её ключице.",
+        "Подыши на её живот, затем поцелуй.",
+        "Обхвати губами её палец и посмотри в глаза.",
+        "Прикоснись к её клитору влажными пальцами.",
+        "Слегка ущипни её за бок.",
+        "Зажми её сосок между большим и указательным.",
+        "Оттяни кружево её белья, затем отпусти.",
+        "Надави на её лобок через ткань.",
+        "Проведи пальцем по её ягодицам, разделяя их.",
+        "Поцелуй её в губы игриво.",
+        "Погладь её грудь ритмично.",
+        "Оближи её соски нежно.",
+        "Покусывай её плечи страстно.",
+        "Помассируй её спину медленно.",
+        "Укуси её за губу с вызовом.",
+        "Ласкай её бёдра плавно.",
+        "Сожми её ягодицы резко.",
+        "Пощекочи её шею с лёгкой улыбкой.",
+        "Проведи языком по её животу, не отрывая глаз.",
+        "Поцелуй её в губы с помощью шарфа, натягивая его.",
+        "Погладь её спину с помощью пера.",
+        "Оближи её соски, используя кубик льда.",
+        "Покусывай её плечи с помощью ремня.",
+        "Помассируй её ягодицы с маслом, двигаясь плавно.",
+        "Проведи пером по её внутренней части бедра.",
+        "Нанеси масло на её грудь и разотри руками.",
+        "Проведи кубиком льда по её животу, затем поцелуй.",
+        "Используй шёлковую повязку, чтобы завязать ей глаза.",
+        "Нанеси взбитые сливки на её соски и слижи.",
+        "Войди в неё в позе миссионера медленно.",
+        "Войди в неё в позе догги-стайл, держа за бёдра.",
+        "Войди в неё в позе наездницы, сжимая её ягодицы.",
+        "Войди в неё в позе ложки, прижимаясь сзади.",
+        "Войди в неё в позе 69, наслаждаясь обоюдной лаской.",
+        "Войди в неё стоя, прижав к стене.",
+        "Войди в неё сидя, когда она на коленях.",
+        "Войди в неё лёжа на боку, медленно покачиваясь.",
+        "В позе миссионера поцелуй её в губы и войди глубоко.",
+        "В позе догги-стайл погладь её ягодицы и ускорь темп.",
+        "В позе наездницы обхвати её талию и скачи ритмично.",
+        "В позе ложки погладь её живот и войди медленно.",
+        "В позе 69 оближи её клитор, пока она ласкает тебя ртом.",
+        "Поцелуй её в губы с закрытыми глазами.",
+        "Погладь её грудь, не касаясь сосков.",
+        "Оближи её шею только губами, без языка.",
+        "Покусывай её плечи, не отрываясь от её взгляда.",
+        "Помассируй её спину, меняя темп каждые 10 секунд.",
+        "Укуси её за мочку уха, шепча её имя.",
+        "Ласкай её бёдра, считая до двадцати.",
+        "Сожми её ягодицы, не останавливаясь ни на секунду.",
+        "Пощекочи её внутреннюю часть бедра, делая паузу и глядя в глаза.",
+        "Проведи языком по её ключице, дыша в такт с ней.",
+        "Завяжи ей глаза шарфом и проведи языком по соскам.",
+        "Повтори её движения зеркально, касаясь её тела.",
+        "Представь, что ты незнакомец, и поцелуй её в губы.",
+        "Представь, что ты массажист, и погладь её поясницу.",
+        "Представь, что ты раб, и оближи её ступни.",
+        "Представь, что ты господин, и сожми её бёдра.",
+        "Представь, что ты звезда порно, и войди в неё страстно.",
+        "Представь, что ты медсестра, и осмотри её тело.",
+        "Представь, что ты полицейский, и обыщи её.",
+        "Представь, что ты учитель, и накажи её поцелуем.",
+        "Представь, что ты соседка, и прикоснись к ней игриво.",
+        "Представь, что ты стриптизёрша, и танцуй для неё.",
+        "Раздень её только ртом, начиная с плеч.",
+        "Раздень её только ртом, начиная с рубашки.",
+        "Раздень её только ртом, начиная с бретелек.",
+        "Раздень её только ртом, начиная с юбки.",
+        "Раздень её только ртом, начиная с пуговиц.",
+        "Раздень её только ртом, начиная с молнии на джинсах.",
+        "Раздень её только ртом, начиная с кружевного лифа.",
+        "Раздень её только ртом, начиная с трусиков.",
+        "Раздень её только ртом, начиная с колготок.",
+        "Раздень её только ртом, начиная с платья.",
+        "Свяжи её шарфом и поцелуй в шею.",
+        "Свяжи её повязкой и погладь грудь.",
+        "Свяжи её ремнём и оближи соски.",
+        "Свяжи её и войди в неё медленно.",
+        "Свяжи ей руки и проведи языком по животу.",
+        "Свяжи ей ноги и помассируй бёдра.",
+        "Свяжи её и доведи до оргазма пальцами.",
+        "Свяжи её и заставь кончить только от поцелуев.",
+        "Проведи кубиком льда по её груди, затем поцелуй.",
+        "Проведи кубиком льда по её животу, затем оближи.",
+        "Проведи кубиком льда по её внутренней части бедра.",
+        "Проведи кубиком льда по её соскам, затем подыши.",
+        "Проведи кубиком льда по её клитору, затем поцелуй.",
+        "Сделай массаж её спины с маслом, двигаясь плавно.",
+        "Сделай массаж её ягодиц с маслом, нажимая ритмично.",
+        "Сделай массаж её бёдер с маслом, нежно.",
+        "Сделай массаж её плеч с маслом, глубоко.",
+        "Сделай массаж её ног с маслом, медленно.",
+        "Целуй её в губы, пока она не начнёт стонать.",
+        "Целуй её шею, пока я не скажу «стоп».",
+        "Целуй её соски, считая до десяти.",
+        "Целуй её живот, пока она не засмеётся.",
+        "Целуй её плечи, пока не почувствуешь её дрожь.",
+        "Подыши горячо на её шею, затем поцелуй.",
+        "Подыши горячо на её грудь, затем оближи.",
+        "Подыши горячо на её живот, затем проведи языком.",
+        "Подыши горячо на её бёдра, затем укуси.",
+        "Подыши горячо на её ягодицы, затем погладь.",
+        "Завяжи ей глаза и поцелуй в губы.",
+        "Завяжи ей глаза и погладь грудь.",
+        "Завяжи ей глаза и оближи соски.",
+        "Завяжи ей глаза и войди в неё медленно.",
+        "Завяжи ей глаза и доведи до оргазма.",
+        "Танцуй для неё эротический танец, не касаясь её.",
+        "Танцуй для неё стриптиз, снимая с себя футболку.",
+        "Танцуй для неё медленно, прикасаясь к себе.",
+        "Танцуй для неё, используя стул.",
+        "Танцуй для неё, глядя в глаза.",
+        "Сыграй роль массажиста в спальне и погладь её спину.",
+        "Сыграй роль незнакомца в баре и поцелуй её в шею.",
+        "Сыграй роль раба в подвале и оближи её ступни.",
+        "Сыграй роль господина на кухне и сожми её бёдра.",
+        "Сыграй роль стриптизёра в гостиной и танцуй для неё.",
+        "Прикоснись языком к её ключице и проведи медленно.",
+        "Прикоснись языком к её соску и сделай круговое движение.",
+        "Прикоснись языком к её животу и спустись ниже.",
+        "Прикоснись языком к её внутренней части бедра.",
+        "Прикоснись языком к её клитору и ласкай ритмично.",
+        "Скажи комплимент и поцелуй её в губы.",
+        "Скажи комплимент и погладь её грудь.",
+        "Скажи комплимент и оближи её шею.",
+        "Скажи комплимент и войди в неё.",
+        "Скажи комплимент и доведи её до оргазма.",
+        "Поменяйте позу на миссионера и продолжите.",
+        "Поменяйте позу на догги-стайл и ускорьте темп.",
+        "Поменяйте позу на наездницы и скачите ритмично.",
+        "Поменяйте позу на ложки и войдите медленно.",
+        "Поменяйте позу на 69 и наслаждайтесь друг другом.",
+        "Спроси у партнёра, что она хочет, и выполни это.",
+        "Спроси у неё, как ей нравится, и сделай так.",
+        "Спроси, хочет ли она большего, и дай ей это.",
+        "Спроси, готова ли она к эксперименту, и начни.",
+        "Спроси, что её заводит, и сделай это.",
+        "Задержи дыхание, когда входишь в неё.",
+        "Начинай медленно, затем резко ускорься.",
+        "Сделай паузу, посмотри в глаза и снова войди.",
+        "Повтори её движения, следуя за ней.",
+        "Дыши в унисон с ней, чувствуя каждый толчок.",
+        "Шепчи ей на ухо грязные слова, продолжая двигаться.",
+        "Смотри на её отражение в зеркале, когда ты внутри.",
+        "Используй её волосы, чтобы направить её голову для поцелуя.",
+        "Обними её сзади, войди и задержись на мгновение.",
+        "Возьми её за руку, когда кончаешь."
+    ];
+
+    const femalePhrases = [
+        "Поцелуй его в губы нежно.",
+        "Погладь его шею кончиками пальцев.",
+        "Оближи его ключицу медленно.",
+        "Покусывай его плечи, слегка прикусывая.",
+        "Помассируй его грудь круговыми движениями.",
+        "Укуси его сосок слегка.",
+        "Ласкай его живот, спускаясь ниже.",
+        "Сожми его ягодицы обеими руками.",
+        "Пощекочи его бёдра, вызывая мурашки.",
+        "Проведи языком по его пояснице.",
+        "Подыши горячо на его шею.",
+        "Обхвати губами его ухо и шепни что-то.",
+        "Прикоснись к его члену сквозь бельё.",
+        "Слегка ущипни его за ягодицу.",
+        "Зажми его член между пальцами.",
+        "Оттяни резинку его трусов и отпусти.",
+        "Надави на его живот, чувствуя дыхание.",
+        "Проведи пальцем по его внутренней части бедра.",
+        "Поцелуй его в шею, не отрываясь.",
+        "Погладь его по спине, спускаясь к ягодицам.",
+        "Оближи его соски, делая круги языком.",
+        "Покусывай его плечо, оставляя следы.",
+        "Помассируй его поясницу, нажимая на точки.",
+        "Укуси его за мочку уха.",
+        "Ласкай его грудь, не касаясь сосков.",
+        "Сожми его бёдра, раздвигая ноги.",
+        "Пощекочи его внутреннюю часть бедра.",
+        "Проведи языком по его ключице.",
+        "Подыши на его живот, затем поцелуй.",
+        "Обхвати губами его палец и посмотри в глаза.",
+        "Прикоснись к его члену влажными пальцами.",
+        "Слегка ущипни его за бок.",
+        "Зажми его член между большим и указательным.",
+        "Оттяни его бельё, затем отпусти.",
+        "Надави на его лобок через ткань.",
+        "Проведи пальцем по его ягодицам, разделяя их.",
+        "Поцелуй его в губы игриво.",
+        "Погладь его грудь ритмично.",
+        "Оближи его соски нежно.",
+        "Покусывай его плечи страстно.",
+        "Помассируй его спину медленно.",
+        "Укуси его за губу с вызовом.",
+        "Ласкай его бёдра плавно.",
+        "Сожми его ягодицы резко.",
+        "Пощекочи его шею с лёгкой улыбкой.",
+        "Проведи языком по его животу, не отрывая глаз.",
+        "Поцелуй его в губы с помощью шарфа, натягивая его.",
+        "Погладь его спину с помощью пера.",
+        "Оближи его соски, используя кубик льда.",
+        "Покусывай его плечи с помощью ремня.",
+        "Помассируй его ягодицы с маслом, двигаясь плавно.",
+        "Проведи пером по его внутренней части бедра.",
+        "Нанеси масло на его грудь и разотри руками.",
+        "Проведи кубиком льда по его животу, затем поцелуй.",
+        "Используй шёлковую повязку, чтобы завязать ему глаза.",
+        "Нанеси взбитые сливки на его член и слижи.",
+        "Сядь на него в позе наездницы и скачи ритмично.",
+        "Встань на четвереньки, чтобы он вошёл сзади.",
+        "Ляг на спину и раздвинь ноги, чтобы он вошёл.",
+        "Прими позу ложки, прижавшись к нему сзади.",
+        "Встань в позу 69 и ласкай его ртом.",
+        "Сядь на него сверху, обхватив ногами.",
+        "Встань на колени и возьми его член в рот.",
+        "Ляг на бок, чтобы он вошёл в позе ложки.",
+        "В позе наездницы поцелуй его в губы и скачи быстрее.",
+        "В позе догги-стайл погладь его бёдра и подставься.",
+        "В позе миссионера обхвати его ногами и притяни к себе.",
+        "В позе ложки погладь его руку, когда он внутри.",
+        "В позе 69 оближи его член, пока он ласкает тебя.",
+        "Поцелуй его в губы с закрытыми глазами.",
+        "Погладь его грудь, не касаясь сосков.",
+        "Оближи его шею только губами, без языка.",
+        "Покусывай его плечи, не отрываясь от его взгляда.",
+        "Помассируй его спину, меняя темп каждые 10 секунд.",
+        "Укуси его за мочку уха, шепча его имя.",
+        "Ласкай его бёдра, считая до двадцати.",
+        "Сожми его ягодицы, не останавливаясь ни на секунду.",
+        "Пощекочи его внутреннюю часть бедра, делая паузу и глядя в глаза.",
+        "Проведи языком по его ключице, дыша в такт с ним.",
+        "Завяжи ему глаза шарфом и проведи языком по соскам.",
+        "Повтори его движения зеркально, касаясь его тела.",
+        "Представь, что ты незнакомка, и поцелуй его в губы.",
+        "Представь, что ты массажистка, и погладь его поясницу.",
+        "Представь, что ты рабыня, и оближи его ступни.",
+        "Представь, что ты госпожа, и сожми его бёдра.",
+        "Представь, что ты звезда порно, и возьми его член в рот.",
+        "Представь, что ты медсестра, и осмотри его тело.",
+        "Представь, что ты полицейский, и обыщи его.",
+        "Представь, что ты учительница, и накажи его поцелуем.",
+        "Представь, что ты соседка, и прикоснись к нему игриво.",
+        "Представь, что ты стриптизёрша, и танцуй для него.",
+        "Раздень его только ртом, начиная с плеч.",
+        "Раздень его только ртом, начиная с рубашки.",
+        "Раздень его только ртом, начиная с пуговиц.",
+        "Раздень его только ртом, начиная с джинсов.",
+        "Раздень его только ртом, начиная с ремня.",
+        "Раздень его только ртом, начиная с носков.",
+        "Раздень его только ртом, начиная с футболки.",
+        "Раздень его только ртом, начиная с трусов.",
+        "Раздень его только ртом, начиная с пижамы.",
+        "Раздень его только ртом, начиная с майки.",
+        "Свяжи его шарфом и поцелуй в шею.",
+        "Свяжи его повязкой и погладь грудь.",
+        "Свяжи его ремнём и оближи соски.",
+        "Свяжи его и сядь на него сверху.",
+        "Свяжи ему руки и проведи языком по животу.",
+        "Свяжи ему ноги и помассируй бёдра.",
+        "Свяжи его и доведи до оргазма руками.",
+        "Свяжи его и заставь кончить только от поцелуев.",
+        "Проведи кубиком льда по его груди, затем поцелуй.",
+        "Проведи кубиком льда по его животу, затем оближи.",
+        "Проведи кубиком льда по его внутренней части бедра.",
+        "Проведи кубиком льда по его члену, затем возьми в рот.",
+        "Проведи кубиком льда по его яичкам, затем подыши.",
+        "Сделай массаж его спины с маслом, двигаясь плавно.",
+        "Сделай массаж его ягодиц с маслом, нажимая ритмично.",
+        "Сделай массаж его бёдер с маслом, нежно.",
+        "Сделай массаж его плеч с маслом, глубоко.",
+        "Сделай массаж его ног с маслом, медленно.",
+        "Целуй его в губы, пока он не начнёт стонать.",
+        "Целуй его шею, пока я не скажу «стоп».",
+        "Целуй его соски, считая до десяти.",
+        "Целуй его живот, пока он не засмеётся.",
+        "Целуй его плечи, пока не почувствуешь его дрожь.",
+        "Подыши горячо на его шею, затем поцелуй.",
+        "Подыши горячо на его грудь, затем оближи.",
+        "Подыши горячо на его живот, затем проведи языком.",
+        "Подыши горячо на его бёдра, затем укуси.",
+        "Подыши горячо на его ягодицы, затем погладь.",
+        "Завяжи ему глаза и поцелуй в губы.",
+        "Завяжи ему глаза и погладь грудь.",
+        "Завяжи ему глаза и оближи соски.",
+        "Завяжи ему глаза и сядь на него.",
+        "Завяжи ему глаза и доведи до оргазма.",
+        "Танцуй для него эротический танец, не касаясь его.",
+        "Танцуй для него стриптиз, снимая с себя одежду.",
+        "Танцуй для него медленно, прикасаясь к себе.",
+        "Танцуй для него, используя стул.",
+        "Танцуй для него, глядя в глаза.",
+        "Сыграй роль массажистки в спальне и погладь его спину.",
+        "Сыграй роль незнакомки в баре и поцелуй его в шею.",
+        "Сыграй роль рабыни в подвале и оближи его ступни.",
+        "Сыграй роль госпожи на кухне и сожми его бёдра.",
+        "Сыграй роль стриптизёрши в гостиной и танцуй для него.",
+        "Прикоснись языком к его ключице и проведи медленно.",
+        "Прикоснись языком к его соску и сделай круговое движение.",
+        "Прикоснись языком к его животу и спустись ниже.",
+        "Прикоснись языком к его внутренней части бедра.",
+        "Прикоснись языком к его головке и ласкай ритмично.",
+        "Скажи комплимент и поцелуй его в губы.",
+        "Скажи комплимент и погладь его грудь.",
+        "Скажи комплимент и оближи его шею.",
+        "Скажи комплимент и сядь на него.",
+        "Скажи комплимент и доведи его до оргазма.",
+        "Поменяйте позу на миссионера и продолжите.",
+        "Поменяйте позу на догги-стайл и ускорьте темп.",
+        "Поменяйте позу на наездницы и скачите ритмично.",
+        "Поменяйте позу на ложки и войдите медленно.",
+        "Поменяйте позу на 69 и наслаждайтесь друг другом.",
+        "Спроси у партнёра, что он хочет, и выполни это.",
+        "Спроси у него, как ему нравится, и сделай так.",
+        "Спроси, хочет ли он большего, и дай ему это.",
+        "Спроси, готов ли он к эксперименту, и начни.",
+        "Спроси, что его заводит, и сделай это.",
+        "Задержи дыхание, когда он входит в тебя.",
+        "Начинай медленно, затем резко ускорься.",
+        "Сделай паузу, посмотри в глаза и снова начни.",
+        "Повтори его движения, следуя за ним.",
+        "Дыши в унисон с ним, чувствуя каждый толчок.",
+        "Шепчи ему на ухо грязные слова, двигаясь в такт.",
+        "Смотри на его отражение в зеркале, когда он внутри.",
+        "Используй его волосы, чтобы направить его голову для поцелуя.",
+        "Обними его сзади, когда он входит, и задержитесь.",
+        "Возьми его за руку, когда он кончает."
+    ];
+
+    // Дополним до 365 (сейчас ровно 365, но на всякий случай)
+    while (malePhrases.length < 365) malePhrases.push("Дополнительное задание.");
+    while (femalePhrases.length < 365) femalePhrases.push("Дополнительное задание.");
+
+    // ================================================================
+    //  ЛОГИКА ПРИЛОЖЕНИЯ (без генерации)
+    // ================================================================
+
+    class Deck {
+        constructor(items) {
+            this.all = items.slice();
+            this.remaining = [];
+            this.shuffle();
+        }
+        shuffle() {
+            this.remaining = this.all.slice();
+            for (let i = this.remaining.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [this.remaining[i], this.remaining[j]] = [this.remaining[j], this.remaining[i]];
+            }
+        }
+        next() {
+            if (this.remaining.length === 0) this.shuffle();
+            return this.remaining.pop();
+        }
+        count() { return this.remaining.length; }
+        total() { return this.all.length; }
+        addItem(text) {
+            this.all.push(text);
+            this.remaining.push(text);
+        }
+    }
+
+    // Создаём колоды
+    const decks = {
+        male: new Deck(malePhrases),
+        female: new Deck(femalePhrases)
+    };
+
+    // Игроки и состояние (сохраняем в localStorage)
+    let players = JSON.parse(localStorage.getItem('izvraghugi_players_final10'));
+    if (!players || players.length !== 2) {
+        players = [
+            { id: 'male', name: 'Он', gender: 'male' },
+            { id: 'female', name: 'Она', gender: 'female' }
+        ];
+        localStorage.setItem('izvraghugi_players_final10', JSON.stringify(players));
+    }
+
+    let currentPlayerId = localStorage.getItem('izvraghugi_currentPlayer_final10') || 'male';
+    if (!players.find(p => p.id === currentPlayerId)) currentPlayerId = 'male';
+
+    let historyCount = parseInt(localStorage.getItem('izvraghugi_history_final10')) || 0;
+
+    // Получаем DOM-элементы
+    const card = document.getElementById('card');
+    const emoji = document.getElementById('emoji');
+    const label = document.getElementById('label');
+    const question = document.getElementById('question');
+    const deckCounter = document.getElementById('deckCounter');
+    const actionBtn = document.getElementById('actionBtn');
+    const addCustomBtn = document.getElementById('addCustomBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const historyBadge = document.getElementById('historyBadge');
+    const player1Tag = document.getElementById('player1Tag');
+    const player2Tag = document.getElementById('player2Tag');
+    const turnIndicator = document.getElementById('turnIndicator');
+
+    const renameModal = document.getElementById('renameModal');
+    const renameInput = document.getElementById('renameInput');
+    const renameCancel = document.getElementById('renameCancel');
+    const renameSave = document.getElementById('renameSave');
+
+    const customModal = document.getElementById('customModal');
+    const customActionInput = document.getElementById('customActionInput');
+    const customGenderSelect = document.getElementById('customGenderSelect');
+    const customModalCancel = document.getElementById('customModalCancel');
+    const customModalSave = document.getElementById('customModalSave');
+
+    const toast = document.getElementById('toast');
+
+    let toastTimeout = null;
+    let renameTargetId = null;
+
+    // Вспомогательные функции
+    function showToast(msg) {
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toast.textContent = msg;
+        toast.classList.remove('hide');
+        toast.classList.add('show');
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('show');
+            toast.classList.add('hide');
+        }, 3000);
+    }
+
+    function getPlayer(id) { return players.find(p => p.id === id); }
+    function getCurrentPlayer() { return getPlayer(currentPlayerId); }
+    function getOpponentId() { return currentPlayerId === 'male' ? 'female' : 'male'; }
+    function getOpponent() { return getPlayer(getOpponentId()); }
+
+    function updateUI() {
+        const current = getCurrentPlayer();
+        const opponent = getOpponent();
+        if (!current || !opponent) return;
+        player1Tag.textContent = players[0].name + ' ✎';
+        player2Tag.textContent = players[1].name + ' ✎';
+        player1Tag.className = 'player-tag' + (currentPlayerId === players[0].id ? ' active' : '');
+        player2Tag.className = 'player-tag' + (currentPlayerId === players[1].id ? ' active' : '');
+        turnIndicator.textContent = `Ход: ${current.name}`;
+    }
+
+    function showAction() {
+        const current = getCurrentPlayer();
+        const opponent = getOpponent();
+        if (!current || !opponent) {
+            question.textContent = 'Ошибка игроков';
+            return;
+        }
+
+        const performerGender = opponent.gender;
+        const deck = decks[performerGender];
+        if (!deck) {
+            question.textContent = 'Ошибка колоды';
+            return;
+        }
+
+        if (deck.count() === 0) {
+            deck.shuffle();
+            showToast('🔄 Колода обновлена!');
+        }
+
+        const rawText = deck.next();
+        emoji.textContent = '✦';
+        label.textContent = `ЗАДАНИЕ ДЛЯ ${opponent.name.toUpperCase()}`;
+        question.textContent = rawText;
+
+        card.classList.remove('pop');
+        void card.offsetWidth;
+        card.classList.add('pop');
+
+        historyCount++;
+        localStorage.setItem('izvraghugi_history_final10', String(historyCount));
+        historyBadge.textContent = `Выполнено: ${historyCount}`;
+
+        deckCounter.textContent = `Осталось в колоде: ${deck.count()} / ${deck.total()}`;
+
+        switchPlayer();
+    }
+
+    function switchPlayer() {
+        const opponentId = getOpponentId();
+        currentPlayerId = opponentId;
+        localStorage.setItem('izvraghugi_currentPlayer_final10', currentPlayerId);
+        updateUI();
+    }
+
+    function renamePlayer(id) {
+        renameTargetId = id;
+        const player = getPlayer(id);
+        if (!player) return;
+        renameInput.value = player.name;
+        renameModal.classList.add('show');
+        renameInput.focus();
+        renameInput.select();
+    }
+
+    function saveRename() {
+        const newName = renameInput.value.trim();
+        if (!newName) { showToast('Имя не может быть пустым'); return; }
+        const player = getPlayer(renameTargetId);
+        if (!player) return;
+        if (players.some(p => p.id !== renameTargetId && p.name.toLowerCase() === newName.toLowerCase())) {
+            showToast('Имя уже занято другим игроком');
+            return;
+        }
+        player.name = newName;
+        localStorage.setItem('izvraghugi_players_final10', JSON.stringify(players));
+        updateUI();
+        renameModal.classList.remove('show');
+        showToast(`✅ Имя изменено на ${newName}`);
+    }
+
+    function addCustomAction(text, gender) {
+        if (!text.trim() || text.length < 3) {
+            showToast('Слишком короткое действие');
+            return;
+        }
+        const deck = decks[gender];
+        if (!deck) return;
+        deck.addItem(text.trim());
+        // Не сохраняем в localStorage, чтобы не засорять (можно добавить при желании)
+        showToast(`✅ Действие добавлено для ${gender === 'male' ? 'мужчины' : 'женщины'}`);
+        showAction();
+    }
+
+    function resetAll() {
+        if (!confirm('Сбросить прогресс и восстановить исходные колоды?')) return;
+        decks.male = new Deck(malePhrases);
+        decks.female = new Deck(femalePhrases);
+        localStorage.setItem('izvraghugi_history_final10', '0');
+        historyCount = 0;
+        historyBadge.textContent = 'Выполнено: 0';
+        showToast('🔄 Колоды восстановлены');
+        showAction();
+    }
+
+    // Привязываем обработчики событий
+    actionBtn.addEventListener('click', showAction);
+
+    player1Tag.addEventListener('click', function() { renamePlayer(players[0].id); });
+    player2Tag.addEventListener('click', function() { renamePlayer(players[1].id); });
+
+    renameCancel.addEventListener('click', function() { renameModal.classList.remove('show'); });
+    renameModal.addEventListener('click', function(e) {
+        if (e.target === renameModal) renameModal.classList.remove('show');
+    });
+    renameSave.addEventListener('click', saveRename);
+    renameInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') saveRename();
+    });
+
+    addCustomBtn.addEventListener('click', function() {
+        customModal.classList.add('show');
+        customActionInput.value = '';
+        customActionInput.focus();
+    });
+
+    customModalCancel.addEventListener('click', function() { customModal.classList.remove('show'); });
+    customModal.addEventListener('click', function(e) {
+        if (e.target === customModal) customModal.classList.remove('show');
+    });
+
+    customModalSave.addEventListener('click', function() {
+        const text = customActionInput.value.trim();
+        const gender = customGenderSelect.value;
+        addCustomAction(text, gender);
+        customModal.classList.remove('show');
+    });
+    customActionInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            customModalSave.click();
+        }
+    });
+
+    resetBtn.addEventListener('click', resetAll);
+
+    // Старт приложения
+    players.sort((a,b) => a.id === 'male' ? -1 : 1);
+    localStorage.setItem('izvraghugi_players_final10', JSON.stringify(players));
+
+    updateUI();
+    historyBadge.textContent = `Выполнено: ${historyCount}`;
+    showAction();
+
+    document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
+
+    console.log('🍆 Извращюги загружены. 365 заданий для каждого пола.');
+</script>
+</body>
+</html>
